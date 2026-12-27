@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "rafaelduarteamaral.teams",
+  "name": "Teams Sidebar",
+  "version": "0.1.0",
+  "author": "rafaelduarteamaral",
+  "description": "Switch between isolated Microsoft Teams sessions",
+  "kinds": ["bar-widget"],
+  "entryPoints": {"barWidget":"BarWidget.qml"},
+  "barWidget": {"displayName":"Teams Sidebar","description":"Open Teams Sidebar","category":"Tools","allowMultiple":false,"defaultSection":"right"}
+}

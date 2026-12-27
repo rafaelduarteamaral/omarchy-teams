@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>Teams Sidebar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171821;color:#eceefa;font:14px system-ui}
+aside{width:202px;height:100vh;padding:25px 11px 14px;display:flex;flex-direction:column;border-right:1px solid #353745}
+header{font-size:19px;font-weight:650;letter-spacing:-.6px;margin:0 9px 27px}
+small{font-size:10px;font-weight:650;color:#a6abc1;letter-spacing:1.6px;margin:0 10px 11px}
+nav{overflow:auto;flex:1}
+button{display:flex;align-items:center;width:100%;gap:9px;text-align:left;background:none;color:inherit;font:inherit;border:0;border-radius:9px;padding:10px 8px;margin-bottom:5px;cursor:pointer}
+button:hover{background:#242632}
+button[aria-current=true]{background:#343655;box-shadow:inset 3px 0 #adaaff}
+i{background:var(--tone);color:#191929;font:700 13px system-ui;display:grid;place-items:center;width:29px;height:29px;border-radius:9px;flex:none}
+span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1}
+b{font-size:12px;color:#aaafc4;padding:2px 5px}
+b.unread{background:#ffb3aa;color:#341519;border-radius:12px;min-width:21px;text-align:center}
+footer{border-top:1px solid #323442;padding-top:9px;color:#b7bbd1;font-size:13px}
+</style>
+<aside>
+<header>Teams Sidebar</header>
+<small>CONTAS</small>
+<nav></nav>
+<footer><button>↻　Reabrir Teams</button></footer>
+</aside>
+<script src="sidebar.js"></script>
+</html>
