@@ -14,7 +14,7 @@ omarchy-shell shell rescanPlugins
 omarchy plugin enable rafaelduarteamaral.teams --section right
 ```
 
-Clique em **Teams** na barra. Na primeira abertura são criadas duas contas de exemplo. Feche a janela e edite `~/.config/omarchy-teams/accounts.json` para trocar os nomes ou adicionar outras contas.
+Clique em **Teams** na barra. Na primeira abertura são criadas duas contas de exemplo. Use os botões na lateral para editar ou adicionar contas. Como alternativa, feche a janela e edite `~/.config/omarchy-teams/accounts.json` para trocar os nomes ou adicionar outras contas.
 
 ```json
 [
@@ -52,3 +52,11 @@ Feche a janela e execute `omarchy plugin disable rafaelduarteamaral.teams`. As s
 A barra lateral acompanha a paleta do Omarchy, a fonte monoespaçada e o tamanho de texto do shell. A seleção e os contadores usam a cor de destaque. A preferência clara ou escura é repassada ao Teams, que pode usar sua própria configuração de aparência. Use Alt+1 até Alt+9 para mudar de conta.
 
 Para gerar prévias com contas fictícias, execute `PREVIEW_DIR=/tmp electron43 "$PWD/main.js" --smoke`. A prévia clara usa o tema Catppuccin Latte do Omarchy.
+
+## Menu da barra e agenda
+
+- Clique esquerdo abre a conta atual. Clique direito mostra contas, atividade, calendário e edição. Clique do meio abre a agenda diretamente.
+- O número na barra indica quantas contas têm novidades. O balão indica que pelo menos uma conta tem sinal de chat. O ponto indica atividade geral. A leitura depende dos indicadores que o Teams disponibiliza enquanto o aplicativo está aberto.
+- Use **Editar contas** para alterar os nomes ou **Adicionar conta** para conectar outra sessão. Os nomes e indicadores ficam em arquivos locais de acesso restrito ao usuário.
+- **Calendário** reúne os compromissos que a interface do Teams permite identificar. Ao abrir ou atualizar, o aplicativo consulta as sessões existentes e pode abrir até duas páginas temporárias por vez com os mesmos perfis. Isso pode afetar a presença no Teams. As páginas temporárias são encerradas após a consulta. A agenda é experimental, não exige chave de API e não grava títulos de eventos no arquivo da barra.
+- Só aparecem itens renderizados pela interface. O intervalo pode variar por conta. Datas sem identificação ficam separadas. A ausência de itens visíveis não garante uma agenda livre. Use **Abrir** para conferir cada calendário. Se a organização ocultar o botão, abra o calendário manualmente dentro da conta e volte à agenda.

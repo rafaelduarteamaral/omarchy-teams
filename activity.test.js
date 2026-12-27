@@ -16,3 +16,9 @@ test('title, localized badge, unknown and empty states',()=>{
   nav.querySelector=()=>({textContent:'<img src="x">'})
   assert.equal(activity(),'•')
 })
+test('chat badge is independent of general notifications',()=>{
+  const chat=require('./chat')
+  global.document={title:'(3) Teams',querySelector:selector=>selector.includes('app-bar-chat')?{querySelector:()=>({textContent:'7'}),getAttribute:()=>null}:null}
+  assert.equal(chat(),'7')
+  assert.equal(activity(),'3')
+})

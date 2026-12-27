@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "rafaelduarteamaral.teams",
   "name": "Teams Sidebar",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "rafaelduarteamaral",
   "description": "Switch between isolated Microsoft Teams sessions",
   "kinds": ["bar-widget"],

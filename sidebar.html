@@ -27,12 +27,35 @@ b{font-size:.95em;color:var(--secondary);padding:.1em .35em}
 b.unread{background:var(--accent);color:var(--ink);border-radius:min(4px,var(--radius));min-width:1.6em;text-align:center}
 footer{border-top:1px solid var(--line);padding:.6em;color:var(--secondary)}
 footer button{margin:0;font-size:1em;gap:1em}
+
+body{display:flex}
+main{flex:1;overflow:auto;height:100vh;padding:3em clamp(2em,6vw,8em);font-size:1.16em;--line:color-mix(in srgb,var(--fg) 17%,var(--bg))}
+section{max-width:760px;margin:auto}
+h1{font-size:1.75em;letter-spacing:-.04em;margin:0 0 .6em}
+h2{font-size:1em;margin:2em 0 .6em;color:var(--accent)}
+p{line-height:1.65;opacity:.82}
+main button{width:auto;margin:0;border-color:var(--line);font-size:1em;padding:.65em 1em}
+main button:hover{border-color:var(--accent)}
+main button:disabled{opacity:.5}
+.primary{color:var(--ink);background:var(--accent);font-weight:bold}
+.primary:hover{color:var(--fg)}
+form,article{display:flex;align-items:center;gap:.75em;padding:.85em 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+input{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:var(--radius);padding:.7em;flex:1;min-width:9em}
+input:focus{outline:1px solid var(--accent)}
+article span{white-space:normal;overflow-wrap:anywhere;min-width:9em}
+time{font-weight:bold;min-width:9em}
+output{display:block;padding-top:1em}
+#back{float:right;margin-left:1em}
+#tools{padding:.6em;border-top:1px solid var(--line)}
+#tools button{font-size:1em;padding:.72em}
 </style>
 <aside>
 <header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h15v11H9l-6 5zM18 8h4v13l-4-3h-6M7 8h7M7 11h4"/></svg>Teams</header>
 <small>CONTAS</small>
 <nav></nav>
+<div id="tools"><button id="calendar"></button><button id="manage"></button><button id="add"></button></div>
 <footer><button><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg><span></span></button></footer>
 </aside>
+<main hidden><section><button id="back"></button><h1></h1><p></p><div id="content"></div><output role="status"></output></section></main>
 <script src="sidebar.js"></script>
 </html>
