@@ -4,15 +4,13 @@ Plugin comunitário experimental para abrir várias contas do Microsoft Teams em
 
 ## Instalação
 
-Requer Omarchy com suporte a plugins e o executável `electron43`. Na raiz do código baixado, execute uma vez
+Requer Omarchy com suporte a plugins e o executável `electron43`. Para instalar pelo GitHub, execute
 
 ```bash
-omarchy plugin validate "$PWD"
-dest="$HOME/.config/omarchy/plugins/rafaelduarteamaral.teams"
-mkdir "$dest" && cp -r manifest.json BarWidget.qml i18n *.js sidebar.html "$dest/"
-omarchy-shell shell rescanPlugins
-omarchy plugin enable rafaelduarteamaral.teams --section right
+omarchy plugin add https://github.com/rafaelduarteamaral/omarchy-teams.git --enable
 ```
+
+Para atualizar uma instalação feita pelo GitHub, use `omarchy plugin update rafaelduarteamaral.teams`.
 
 Clique em **Teams** na barra. Na primeira abertura são criadas duas contas de exemplo. Use os botões na lateral para editar ou adicionar contas. Como alternativa, feche a janela e edite `~/.config/omarchy-teams/accounts.json` para trocar os nomes ou adicionar outras contas.
 
