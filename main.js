@@ -1,4 +1,4 @@
-const {app, BrowserWindow, WebContentsView, ipcMain, shell, dialog} = require('electron')
+const {app, nativeTheme, BrowserWindow, WebContentsView, ipcMain, shell, dialog} = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
 const activity = require('./activity')
@@ -8,7 +8,7 @@ const base = test ? fs.mkdtempSync(path.join(app.getPath('temp'),'teams-test-'))
 fs.mkdirSync(base,{recursive:true,mode:0o700})
 app.setPath('userData',base)
 const url = 'https://teams.microsoft.com/'
-const width = 202
+let width = 184
 const views = []
 let win, active = -1, accounts
 function readAccounts() {
@@ -72,8 +72,8 @@ async function start() {
   accounts=readAccounts()
   if (test) accounts[0].name='<img src="x">'
   win=new BrowserWindow({width:1280,height:820,minWidth:780,minHeight:480,show:false,
-    autoHideMenuBar:true,backgroundColor:'#171821',
-    webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
+    autoHideMenuBar:true,backgroundColor:'#191919',
+    webPreferences:{offscreen:test,preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   win.webContents.on('will-navigate',e=>e.preventDefault())
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
   win.on('resize',resize)
@@ -81,6 +81,23 @@ async function start() {
   ipcMain.on('select',(e,i)=>{if(e.sender===win.webContents) select(i)})
   ipcMain.on('refresh',e=>{if(e.sender===win.webContents && !test) views[active].webContents.loadURL(url).catch(()=>{})})
   await win.loadFile(path.join(__dirname,'sidebar.html'))
+  await require('./theme').watch(theme=>{
+    if(win.isDestroyed()) return
+    width=theme.width
+    nativeTheme.themeSource=theme.light?'light':'dark'
+    win.setBackgroundColor(theme.bg)
+    win.webContents.send('theme',theme)
+    resize()
+    update()
+  })
+  function shortcuts(event,input) {
+    if(input.type==='keyDown' && input.alt && !input.control && !input.meta &&
+       /^Digit[1-9]$/.test(input.code) && views[input.code[5]-1]) {
+      event.preventDefault()
+      select(input.code[5]-1)
+    }
+  }
+  win.webContents.on('before-input-event',shortcuts)
   const loads=accounts.map((a,i)=>{
     const view=new WebContentsView({webPreferences:{partition:'persist:'+a.id,
       sandbox:true,nodeIntegration:false,contextIsolation:true,backgroundThrottling:false}})
@@ -88,6 +105,7 @@ async function start() {
     win.contentView.addChildView(view)
     view.setVisible(false)
     const wc=view.webContents
+    wc.on("before-input-event",shortcuts)
     wc.setUserAgent(wc.getUserAgent().replace(/\S*Electron\/\S+|\S*electron\/\S+/gi,'').replace(/ +/g,' '))
     guard(wc)
     const allowed=(origin,p)=>teams(origin) && ['notifications','fullscreen','clipboard-sanitized-write'].includes(p)
@@ -118,6 +136,23 @@ async function start() {
   const labels=await win.webContents.executeJavaScript('Array.from(document.querySelectorAll("nav b"),el=>el.textContent)')
   if (await win.webContents.executeJavaScript('!!document.querySelector("nav img")')) throw Error('Unsafe label')
   if (active!==1 || labels.join()!=='1,2' || views[0].webContents.session===views[1].webContents.session) throw Error('Smoke test failed '+labels)
+  if(process.env.PREVIEW_DIR) {
+    views[active].setVisible(false)
+    accounts=['Work','Studio','Projects','Personal'].map((name,i)=>({name,count:['3','0','12',null][i]}))
+    await win.webContents.executeJavaScript('document.querySelector("nav").replaceChildren()')
+    for(const mode of ['current','light']) {
+      if(mode==='light') {
+        const colors=fs.readFileSync('/usr/share/omarchy/themes/catppuccin-latte/colors.toml','utf8')
+        const theme=require('./theme').parse(colors,'','monospace',6)
+        width=theme.width
+        win.webContents.send('theme',theme)
+      }
+      update()
+      await new Promise(r=>setTimeout(r,250))
+      const image=await win.webContents.capturePage({x:0,y:0,width,height:win.getContentSize()[1]},{stayHidden:true,stayAwake:true})
+      fs.writeFileSync(path.join(process.env.PREVIEW_DIR,mode+'.png'),image.toPNG())
+    }
+  }
   console.log('PASS: isolated sessions, sidebar click, background badges')
   app.quit()
 }

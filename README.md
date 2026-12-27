@@ -36,7 +36,7 @@ As sessões ficam em `~/.config/omarchy-teams/`. Mantenha essa pasta privada. O 
 ## Verificação
 
 ```bash
-node --test activity.test.js
+node --test *.test.js
 electron43 "$PWD/main.js" --smoke
 omarchy agent look plugin "$PWD"
 ```
@@ -46,3 +46,9 @@ O teste Electron usa páginas locais, um perfil temporário e uma sessão gráfi
 ## Desativação
 
 Feche a janela e execute `omarchy plugin disable rafaelduarteamaral.teams`. As sessões ficam preservadas.
+
+## Aparência e atalhos
+
+A barra lateral acompanha a paleta do Omarchy, a fonte monoespaçada e o tamanho de texto do shell. A seleção e os contadores usam a cor de destaque. A preferência clara ou escura é repassada ao Teams, que pode usar sua própria configuração de aparência. Use Alt+1 até Alt+9 para mudar de conta.
+
+Para gerar prévias com contas fictícias, execute `PREVIEW_DIR=/tmp electron43 "$PWD/main.js" --smoke`. A prévia clara usa o tema Catppuccin Latte do Omarchy.
