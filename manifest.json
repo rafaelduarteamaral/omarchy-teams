@@ -4,6 +4,7 @@
   "name": "Teams Sidebar",
   "version": "0.3.0",
   "author": "rafaelduarteamaral",
+  "license": "MIT",
   "description": "Switch between isolated Microsoft Teams sessions",
   "kinds": ["bar-widget"],
   "entryPoints": {"barWidget":"BarWidget.qml"},

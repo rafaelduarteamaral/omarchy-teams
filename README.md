@@ -2,6 +2,8 @@
 
 Plugin comunitário experimental para abrir várias contas do Microsoft Teams em uma janela. O botão na barra usa Quickshell. A janela usa Electron 43 e mantém uma sessão persistente por conta. Sem vínculo com a Microsoft.
 
+![Agenda com contas fictícias](preview.png)
+
 ## Instalação
 
 Requer Omarchy com suporte a plugins e o executável `electron43`. Para instalar pelo GitHub, execute
@@ -41,9 +43,15 @@ omarchy agent look plugin "$PWD"
 
 O teste Electron usa páginas locais, um perfil temporário e uma sessão gráfica. Para verificar com contas reais, abra duas sessões, deixe uma em segundo plano e confira a contagem ao receber e ler uma mensagem nela.
 
-## Desativação
+## Desativação e remoção
 
 Feche a janela e execute `omarchy plugin disable rafaelduarteamaral.teams`. As sessões ficam preservadas.
+
+Para remover o plugin instalado pelo GitHub, execute `omarchy plugin remove rafaelduarteamaral.teams`. A pasta de perfis fica separada do código.
+
+## Licença
+
+[MIT](LICENSE) © 2026 rafaelduarteamaral.
 
 ## Aparência e atalhos
 

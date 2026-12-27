@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import qs.Commons
@@ -30,12 +31,12 @@ BarWidget {
     id: statusFile
     path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME")+"/.config")+"/omarchy-teams/bar.json"
   }
-  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+  Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
   WidgetButton {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "Teams" + (root.alerts ? (root.chats ? " 󰍡 " : " • ") + Commons.I18n.formatNumber(root.alerts) : "")
+    text: root.vertical ? (root.alerts ? Commons.I18n.formatNumber(root.alerts) : "T") : "Teams" + (root.alerts ? (root.chats ? " 󰍡 " : " • ") + Commons.I18n.formatNumber(root.alerts) : "")
     active: root.alerts > 0
     tooltipText: strings.t("open")
     onPressed: function(mouseButton) {
@@ -64,6 +65,7 @@ BarWidget {
               root.badge(x.count) ? strings.t("activity").arg(root.badge(x.count)) : x.count === "0" ? "0" : "—"
           })), [{action:"manage",title:strings.t("manage")},{action:"add",title:strings.t("add")}])
           delegate: Rectangle {
+            id: accountRow
             required property var modelData
             width: menu.width
             height: Style.space(35)
@@ -74,11 +76,11 @@ BarWidget {
               anchors.right: info.left
               anchors.verticalCenter: parent.verticalCenter
               textFormat: Text.PlainText
-              text: modelData.title
+              text: accountRow.modelData.title
               elide: Text.ElideRight
-              font.family: Style.font.family
-              font.pixelSize: Style.font.body
-              font.bold: !modelData.info
+              font.family: button.fontFamily
+              font.pixelSize: button.fontSize
+              font.bold: !accountRow.modelData.info
               color: Commons.Color.foreground
             }
             Text {
@@ -87,16 +89,16 @@ BarWidget {
               anchors.rightMargin: Style.space(7)
               anchors.verticalCenter: parent.verticalCenter
               textFormat: Text.PlainText
-              text: modelData.info || ""
-              font.family: Style.font.family
-              font.pixelSize: Style.font.body
+              text: accountRow.modelData.info || ""
+              font.family: button.fontFamily
+              font.pixelSize: button.fontSize
               color: text.length > 1 ? Commons.Color.urgent : Commons.Color.foreground
             }
             MouseArea {
               id: mouse
               anchors.fill: parent
               hoverEnabled: true
-              onClicked: root.launch(modelData.action)
+              onClicked: root.launch(accountRow.modelData.action)
             }
           }
         }
