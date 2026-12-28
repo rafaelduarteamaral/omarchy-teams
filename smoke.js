@@ -1,7 +1,7 @@
 const fs=require('node:fs')
 const path=require('node:path')
 const assert=require('node:assert/strict')
-module.exports=async function smoke(win,base,action) {
+module.exports=async function smoke(win,base,action,wc) {
   const execute=code=>win.webContents.executeJavaScript(code)
   const wait=async condition=>{
     for(let i=0;i<80;i++){
@@ -31,4 +31,41 @@ module.exports=async function smoke(win,base,action) {
   action(['--teams-action=id-account-2'])
   await wait('document.querySelector("main").hidden && document.querySelectorAll("nav button")[1].getAttribute("aria-current")==="true"')
   console.log('PASS: menu actions, rename, add, calendar and account switch')
+
+  // Serve test pages locally in the temporary profile with synthetic devices.
+  wc.session.protocol.handle('https',()=>new Response('<title>Media</title>',{
+    headers:{'Content-Type':'text/html'}
+  }))
+  const share=`(async()=>{
+    try {
+      const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true})
+      const tracks=stream.getTracks()
+      tracks.forEach(track=>track.stop())
+      return tracks.map(track=>track.kind).join(',')
+    } catch (error) { return error.name }
+  })()`
+  if (process.argv.includes('--portal-test')) {
+    await wc.loadURL('https://teams.microsoft.com/')
+    const result=await wc.executeJavaScript(share,true)
+    console.log('Portal result:',result)
+    assert.match(result,/^(video|AbortError|NotAllowedError)$/)
+    return
+  }
+  const capture=`(async()=>{
+    try {
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true})
+      const tracks=stream.getTracks()
+      tracks.forEach(track=>track.stop())
+      return tracks.map(track=>track.kind).sort().join(',')
+    } catch (error) { return error.name }
+  })()`
+  for (const host of ['teams.microsoft.com','teams.cloud.microsoft','teams.live.com','teams.microsoft.com.example.org']) {
+    await wc.loadURL('https://'+host+'/')
+    assert.equal(await wc.executeJavaScript(capture),
+      host.endsWith('.example.org')?'NotAllowedError':'audio,video',host)
+  }
+  assert.match(await wc.executeJavaScript(share,true),/^(AbortError|NotAllowedError)$/)
+  await wc.loadURL("https://teams.microsoft.com/")
+  assert.equal(await wc.executeJavaScript(share,true),"video")
+  console.log('PASS: Teams audio, video and screen sharing, unrelated origin denied')
 }

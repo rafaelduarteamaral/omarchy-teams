@@ -31,7 +31,15 @@ Entre em cada conta pela lateral. As páginas continuam abertas até fechar a ja
 
 O contador usa primeiro o número no título da página, que pode incluir chats. Na ausência dele, procura o indicador de Atividade a cada cinco segundos. Um ponto indica atividade sem número e um traço indica leitura indisponível. A contagem depende da interface web e do idioma. Não há integração com o Microsoft Graph.
 
-As sessões ficam em `~/.config/omarchy-teams/`. Mantenha essa pasta privada. O aplicativo carrega o Teams diretamente e não envia contadores a terceiros. Não importa sessões de outros navegadores. A versão inicial não habilita câmera, microfone ou compartilhamento de tela. Login federado e políticas corporativas podem impedir o acesso.
+As sessões ficam em `~/.config/omarchy-teams/`. Mantenha essa pasta privada. O aplicativo carrega o Teams diretamente e não envia contadores a terceiros. Não importa sessões de outros navegadores. Login federado e políticas corporativas podem impedir o acesso.
+
+### Permissões
+
+- Em todas as contas, o app permite câmera, microfone, notificações, tela cheia e escrita de conteúdo sanitizado na área de transferência para páginas HTTPS do Teams em `teams.microsoft.com`, `teams.cloud.microsoft`, `teams.live.com` e seus subdomínios. O Teams pode acessar câmera e microfone sem um aviso adicional do Electron.
+- Para compartilhar, clique em **Compartilhar** na reunião e escolha uma janela ou monitor no seletor do Hyprland. Cancelar encerra o pedido. A captura usa o portal do Wayland e o PipeWire e envia apenas vídeo. O microfone da chamada funciona separadamente. Pare o compartilhamento no Teams antes de trocar de conta.
+- O app recusa pedidos de leitura da área de transferência, localização e demais permissões fora dessa lista. Páginas de login e sites externos não recebem as permissões do Teams.
+
+Feche e reabra o Teams Sidebar após atualizar para carregar as novas permissões.
 
 ## Verificação
 
@@ -41,7 +49,9 @@ electron43 "$PWD/main.js" --smoke
 omarchy agent look plugin "$PWD"
 ```
 
-O teste Electron usa páginas locais, um perfil temporário e uma sessão gráfica. Para verificar com contas reais, abra duas sessões, deixe uma em segundo plano e confira a contagem ao receber e ler uma mensagem nela.
+O teste Electron usa páginas locais, um perfil temporário, dispositivos simulados e uma sessão gráfica. Para testar o seletor real no Wayland, execute `electron43 "$PWD/main.js" --smoke --portal-test`. Selecione uma janela de teste ou cancele. O teste encerra a captura assim que obtém a faixa de vídeo, sem gravar ou transmitir seu conteúdo.
+
+Para verificar com contas reais, abra duas sessões, deixe uma em segundo plano e confira a contagem ao receber e ler uma mensagem nela.
 
 ## Desativação e remoção
 

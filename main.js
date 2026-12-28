@@ -1,6 +1,7 @@
 const {app, nativeTheme, BrowserWindow, WebContentsView, ipcMain, shell, dialog} = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
+const {teams,install:installPermissions,pickScreen}=require('./permissions')
 const activity = require('./activity')
 const chat = require('./chat')
 const calendar = require('./calendar')
@@ -110,6 +111,8 @@ function refreshCalendar() {
   worker()
 }
 const test = process.argv.includes('--smoke')
+const simulatedMedia=test && !process.argv.includes('--portal-test')
+if (simulatedMedia) app.commandLine.appendSwitch('use-fake-device-for-media-stream')
 const base = test ? fs.mkdtempSync(path.join(app.getPath('temp'),'teams-test-'))
   : path.join(app.getPath('appData'),'omarchy-teams')
 fs.mkdirSync(base,{recursive:true,mode:0o700})
@@ -153,12 +156,6 @@ function select(i) {
   views[i].setVisible(true)
   views[i].webContents.focus()
   update()
-}
-function teams(u) {
-  try {
-    const {protocol,hostname}=new URL(u)
-    return protocol==='https:' && /(^|\.)teams\.(microsoft\.com|live\.com|cloud\.microsoft)$/.test(hostname)
-  } catch { return false }
 }
 function internal(u) {
   try {
@@ -222,9 +219,7 @@ async function start() {
     wc.on("before-input-event",shortcuts)
     wc.setUserAgent(wc.getUserAgent().replace(/\S*Electron\/\S+|\S*electron\/\S+/gi,'').replace(/ +/g,' '))
     guard(wc)
-    const allowed=(origin,p)=>teams(origin) && ['notifications','fullscreen','clipboard-sanitized-write'].includes(p)
-    wc.session.setPermissionCheckHandler((_,p,origin)=>allowed(origin,p))
-    wc.session.setPermissionRequestHandler((_,p,cb,d)=>cb(allowed(d.requestingUrl,p)))
+    installPermissions(wc.session,simulatedMedia ? frame=>frame : pickScreen)
     let busy=false
     async function check() {
       if (busy || wc.isDestroyed()) return
@@ -285,7 +280,7 @@ async function start() {
   const labels=await win.webContents.executeJavaScript('Array.from(document.querySelectorAll("nav b"),el=>el.textContent)')
   if (await win.webContents.executeJavaScript('!!document.querySelector("nav img")')) throw Error('Unsafe label')
   if (active!==1 || labels.join()!=='1,2' || views[0].webContents.session===views[1].webContents.session) throw Error('Smoke test failed '+labels)
-  await require("./smoke")(win,base,action)
+  await require("./smoke")(win,base,action,views[1].webContents)
   if(process.env.PREVIEW_DIR) {
     views[active].setVisible(false)
     accounts=['Work','Studio','Projects','Personal'].map((name,i)=>({name,count:['3','0','12',null][i]}))
