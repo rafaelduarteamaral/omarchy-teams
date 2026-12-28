@@ -1,7 +1,7 @@
 const fs=require('node:fs')
 const path=require('node:path')
 const assert=require('node:assert/strict')
-module.exports=async function smoke(win,base,action,wc) {
+module.exports=async function smoke(win,base,action,wc,testLinks) {
   const execute=code=>win.webContents.executeJavaScript(code)
   const wait=async condition=>{
     for(let i=0;i<80;i++){
@@ -51,6 +51,24 @@ module.exports=async function smoke(win,base,action,wc) {
     assert.match(result,/^(video|AbortError|NotAllowedError)$/)
     return
   }
+  const home='https://teams.microsoft.com/'
+  await wc.loadURL(home)
+  for (const target of ['_self','_blank']) {
+    for (const href of ['https://example.org/a?x=1&y=2#b','http://example.org/']) {
+      await wc.executeJavaScript(`{
+        const a=document.createElement('a')
+        a.href=${JSON.stringify(href)}
+        a.target='${target}'
+        a.click()
+      }`,true)
+      for(let n=0;n<40 && !testLinks.length;n++) await new Promise(r=>setTimeout(r,25))
+      assert.deepEqual(testLinks.splice(0),[href])
+      assert.equal(wc.getURL(),home)
+    }
+  }
+  await wc.executeJavaScript("void window.open('file:///tmp/blocked')",true)
+  assert.deepEqual(testLinks,[])
+  console.log('PASS: external HTTP and HTTPS links routed to browser, Teams stays open')
   const capture=`(async()=>{
     try {
       const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:true})

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "rafaelduarteamaral.teams",
   "name": "Teams Sidebar",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "author": "rafaelduarteamaral",
   "license": "MIT",
   "description": "Switch between isolated Microsoft Teams sessions",

@@ -163,18 +163,27 @@ function internal(u) {
     return teams(u) || (protocol==='https:' && /^(login\.microsoftonline\.com|login\.live\.com|login\.microsoft\.com|account\.live\.com)$/.test(hostname))
   } catch { return false }
 }
+const testLinks=test ? [] : null
+function openWebsite(value) {
+  if (!URL.canParse(value)) return
+  const target=new URL(value)
+  if (!['http:','https:'].includes(target.protocol)) return
+  if (testLinks) return testLinks.push(target.href)
+  shell.openExternal(target.href).catch(()=>dialog.showErrorBox('Teams Sidebar',
+    'Não foi possível abrir o link no navegador padrão.'))
+}
 function guard(wc) {
   wc.on('will-navigate',(e,u)=>{
     if (!internal(u)) {
       e.preventDefault()
-      if (u.startsWith('https://')) shell.openExternal(u)
+      openWebsite(u)
     }
   })
   wc.setWindowOpenHandler(({url:u})=>{
     if (internal(u)) return {action:'allow',overrideBrowserWindowOptions:{
       webPreferences:{session:wc.session,sandbox:true,contextIsolation:true,nodeIntegration:false}
     }}
-    if (u.startsWith('https://')) shell.openExternal(u)
+    openWebsite(u)
     return {action:'deny'}
   })
   wc.on('did-create-window',child=>guard(child.webContents))
@@ -280,7 +289,7 @@ async function start() {
   const labels=await win.webContents.executeJavaScript('Array.from(document.querySelectorAll("nav b"),el=>el.textContent)')
   if (await win.webContents.executeJavaScript('!!document.querySelector("nav img")')) throw Error('Unsafe label')
   if (active!==1 || labels.join()!=='1,2' || views[0].webContents.session===views[1].webContents.session) throw Error('Smoke test failed '+labels)
-  await require("./smoke")(win,base,action,views[1].webContents)
+  await require("./smoke")(win,base,action,views[1].webContents,testLinks)
   if(process.env.PREVIEW_DIR) {
     views[active].setVisible(false)
     accounts=['Work','Studio','Projects','Personal'].map((name,i)=>({name,count:['3','0','12',null][i]}))
