@@ -59,8 +59,7 @@ async function collect(index,token) {
   const wc=view.webContents
   collectors.add(wc)
   wc.setUserAgent(original.getUserAgent())
-  wc.setWindowOpenHandler(()=>({action:'deny'}))
-  wc.on('will-navigate',(e,u)=>{if(!internal(u)) e.preventDefault()})
+  guard(wc,{background:true})
   const when=new Date(Date.now()+86400000*(index+1)).toISOString()
   const fixture='<button aria-label="Calendar" onclick="document.querySelector(\'article\').hidden=false"></button><article hidden data-start="'+when+'">Meeting '+(index+1)+'</article>'
   let clicked=false,found=[],previous=''
@@ -159,8 +158,8 @@ function select(i) {
 }
 function internal(u) {
   try {
-    const {protocol,hostname}=new URL(u)
-    return teams(u) || (protocol==='https:' && /^(login\.microsoftonline\.com|login\.live\.com|login\.microsoft\.com|account\.live\.com)$/.test(hostname))
+    const {protocol,hostname,port}=new URL(u)
+    return teams(u) || (protocol==='https:' && !port && /^(login\.microsoftonline\.com|login\.live\.com|login\.microsoft\.com|account\.live\.com)$/.test(hostname))
   } catch { return false }
 }
 const testLinks=test ? [] : null
@@ -172,16 +171,22 @@ function openWebsite(value) {
   shell.openExternal(target.href).catch(()=>dialog.showErrorBox('Teams Sidebar',
     'Não foi possível abrir o link no navegador padrão.'))
 }
-function guard(wc) {
+function guard(wc,{background=false}={}) {
+  // Every server hop must stay internal. Never hand automatic redirects
+  // (which may carry sign-in parameters) to the external browser.
+  wc.on('will-redirect',event=>{
+    if (event.isMainFrame && !internal(event.url)) event.preventDefault()
+  })
   wc.on('will-navigate',(e,u)=>{
     if (!internal(u)) {
       e.preventDefault()
-      openWebsite(u)
+      if (!background) openWebsite(u)
     }
   })
   wc.setWindowOpenHandler(({url:u})=>{
+    if (background) return {action:'deny'}
     if (internal(u)) return {action:'allow',overrideBrowserWindowOptions:{
-      webPreferences:{session:wc.session,sandbox:true,contextIsolation:true,nodeIntegration:false}
+      show:!test,webPreferences:{session:wc.session,sandbox:true,contextIsolation:true,nodeIntegration:false}
     }}
     openWebsite(u)
     return {action:'deny'}
@@ -289,7 +294,7 @@ async function start() {
   const labels=await win.webContents.executeJavaScript('Array.from(document.querySelectorAll("nav b"),el=>el.textContent)')
   if (await win.webContents.executeJavaScript('!!document.querySelector("nav img")')) throw Error('Unsafe label')
   if (active!==1 || labels.join()!=='1,2' || views[0].webContents.session===views[1].webContents.session) throw Error('Smoke test failed '+labels)
-  await require("./smoke")(win,base,action,views[1].webContents,testLinks)
+  await require("./smoke")(win,base,action,views[1].webContents,testLinks,guard)
   if(process.env.PREVIEW_DIR) {
     views[active].setVisible(false)
     accounts=['Work','Studio','Projects','Personal'].map((name,i)=>({name,count:['3','0','12',null][i]}))

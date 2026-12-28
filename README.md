@@ -27,7 +27,7 @@ Use de 1 a 12 contas. Cada id deve ser único, com até 40 letras minúsculas AS
 
 ## Uso e privacidade
 
-Entre em cada conta pela lateral. As páginas continuam abertas até fechar a janela e consomem memória mesmo em segundo plano. Reabrir Teams volta à página inicial da conta selecionada. Links externos HTTP e HTTPS abrem no navegador padrão do sistema. O Teams e as páginas de login da Microsoft continuam no aplicativo.
+Entre em cada conta pela lateral. As páginas continuam abertas até fechar a janela e consomem memória mesmo em segundo plano. Reabrir Teams volta à página inicial da conta selecionada. Links externos HTTP e HTTPS abrem no navegador padrão do sistema. O Teams e as páginas de login da Microsoft continuam no aplicativo. A cada redirecionamento do servidor, o app verifica o destino da página principal. Destinos externos são bloqueados sem abrir o navegador, inclusive nas janelas secundárias e nas consultas da agenda.
 
 O contador usa primeiro o número no título da página, que pode incluir chats. Na ausência dele, procura o indicador de Atividade a cada cinco segundos. Um ponto indica atividade sem número e um traço indica leitura indisponível. A contagem depende da interface web e do idioma. Não há integração com o Microsoft Graph.
 
